@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+.venv/
+.pytest_cache/
+*.zip
+GameMicDJ-windows/
+_*.py
+!__init__.py
+!__main__.py
