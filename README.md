@@ -1,5 +1,7 @@
 # GameMic DJ · 游戏麦音乐播放器
 
+[下载 Windows 版](https://github.com/enboyang2005/GameMicDJ/releases/latest) · [Code signing policy（代码签名政策）](#code-signing-policy) · [隐私](#隐私--privacy) · [English](#english)
+
 开源、免费的 Windows 小工具：在游戏语音里给队友放歌。
 
 - **分离某个软件的声音**：网易云音乐 / QQ音乐 / 酷狗 / 浏览器等，每个软件可以选三种模式，游戏声音和其他软件不受影响：
@@ -90,6 +92,44 @@ python -m gamemicdj
 | `gamemicdj/vbcable.py` | 一键下载安装 VB-CABLE |
 | `gamemicdj/bootstrap.py` | 首次运行自动安装依赖 |
 | `tests/` | 单元测试（`python -m pytest`） |
+
+## 对系统的改动与卸载
+
+GameMic DJ 是免安装的绿色软件，它对系统做的改动只有这些：
+
+| 改动 | 什么时候 | 怎么还原 |
+| --- | --- | --- |
+| 安装 VB-CABLE 虚拟声卡驱动 | 只在你点「一键安装」并确认、在管理员授权窗口同意后 | 再次运行 VB-CABLE 安装程序，点「Remove Driver」 |
+| 把某个软件的输出设备改成 CABLE Input（「只给队友」模式） | 只在你选择「只给队友」时 | 切回其他模式、退出本软件，或设置里点「恢复所有软件的默认输出」都会自动还原 |
+| 保存设置到 `%APPDATA%\GameMicDJ\config.json` | 每次退出时 | 删除这个文件夹 |
+
+**卸载**：退出软件 → 删除软件所在的文件夹 → 删除 `%APPDATA%\GameMicDJ`。如果不再需要虚拟声卡，按上表卸载 VB-CABLE。
+
+## 隐私 / Privacy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user.
+
+本软件不会收集或上传任何信息。只有在你主动点「一键安装」时，才会从 VB-Audio 官网（vb-audio.com）下载 VB-CABLE 安装包；从源码运行（非 exe）且缺少依赖时，会从 PyPI 下载 Python 组件。
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+- Committers and reviewers: [Members](https://github.com/enboyang2005/GameMicDJ/graphs/contributors)
+- Approvers: [Owners](https://github.com/enboyang2005)
+
+只有本仓库源码通过 GitHub Actions 自动构建出的 `GameMicDJ.exe` 会被签名；每次签名都需要维护者在 SignPath 上人工批准。
+
+## English
+
+**GameMic DJ** is a free, open-source Windows tool for playing music into game voice chat.
+
+- Pick any app that is playing audio (NetEase Cloud Music, QQ Music, Spotify, a browser…) and choose per app: **only me** (normal), **both** (you and your teammates hear it, captured per process via WASAPI process loopback), or **teammates only** (the app's output is switched to the virtual cable, so you don't hear it).
+- Play local music files (mp3/flac/wav/ogg/opus) with a playlist.
+- Your voice and the music are mixed into a virtual microphone ([VB-CABLE](https://vb-audio.com/Cable/)); select "CABLE Output" as the microphone in your game / Discord.
+- Global hotkeys, automatic device selection, one-click VB-CABLE installer.
+
+Download: [Releases](https://github.com/enboyang2005/GameMicDJ/releases/latest). License: MIT. Built from this repository by GitHub Actions.
 
 ## 许可证
 

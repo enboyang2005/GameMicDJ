@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath 的 Artifact Configuration（在 SignPath 网站上新建 Artifact Configuration 时粘贴这段）。
+  GitHub Actions 上传的未签名包是 dist/ 目录打成的 zip，里面是 GameMicDJ/ 文件夹。
+  只签我们自己的 GameMicDJ.exe；Python 运行库等第三方文件保持原样。
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <directory path="GameMicDJ">
+      <pe-file path="GameMicDJ.exe" product-name="GameMic DJ">
+        <authenticode-sign />
+      </pe-file>
+    </directory>
+  </zip-file>
+</artifact-configuration>

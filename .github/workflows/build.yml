@@ -7,6 +7,7 @@ on:
   pull_request:
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -19,8 +20,40 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q tests
-      - run: python -m PyInstaller --noconfirm --windowed --name GameMicDJ --collect-all soundfile --collect-all sounddevice --collect-all customtkinter --hidden-import pycaw.utils --hidden-import proctap._native --hidden-import proctap.backends.windows --exclude-module proctap.contrib --exclude-module matplotlib run.pyw
-      - run: Compress-Archive -Path dist/GameMicDJ -DestinationPath GameMicDJ-windows.zip
+      - run: python packaging/make_version_file.py
+      - run: python -m PyInstaller --noconfirm --windowed --name GameMicDJ --version-file build/version_info.txt --collect-all soundfile --collect-all sounddevice --collect-all customtkinter --hidden-import pycaw.utils --hidden-import proctap._native --hidden-import proctap.backends.windows --exclude-module proctap.contrib --exclude-module matplotlib run.pyw
+
+      # 未签名的构建（zip 里是 GameMicDJ/ 文件夹），也作为 SignPath 的签名输入
+      - name: Upload unsigned build
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameMicDJ-unsigned
+          path: dist/
+
+      # 代码签名：配置了 SignPath（仓库变量 SIGNPATH_ORGANIZATION_ID 和密钥 SIGNPATH_API_TOKEN）后，
+      # 发布版本（v* 标签）会提交签名请求，需要在 SignPath 网站上人工批准。
+      # Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+      - name: Sign with SignPath
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'GameMicDJ' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIG_SLUG || 'initial' }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 7200
+          output-artifact-directory: signed
+
+      - name: Package
+        shell: pwsh
+        run: |
+          if (Test-Path signed/GameMicDJ) { $src = "signed/GameMicDJ"; Write-Host "使用已签名的版本" }
+          else { $src = "dist/GameMicDJ"; Write-Host "使用未签名的版本" }
+          Compress-Archive -Path $src -DestinationPath GameMicDJ-windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: GameMicDJ-windows
@@ -30,3 +63,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: GameMicDJ-windows.zip
+          generate_release_notes: true
+          body: |
+            Windows 免安装版：解压后运行 GameMicDJ.exe。需要先安装免费的 VB-CABLE 虚拟声卡（软件里可一键安装）。
+            Portable Windows build: unzip and run GameMicDJ.exe. Requires the free VB-CABLE virtual audio driver.
+
+            [Code signing policy](https://github.com/enboyang2005/GameMicDJ#code-signing-policy) · [Privacy](https://github.com/enboyang2005/GameMicDJ#隐私--privacy)

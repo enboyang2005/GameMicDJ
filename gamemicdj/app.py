@@ -373,6 +373,12 @@ class App(ctk.CTk):
     def install_cable(self):
         if self._installing:
             return
+        if not messagebox.askyesno(
+                "安装虚拟声卡",
+                "将从 VB-Audio 官网（vb-audio.com）下载 VB-CABLE 官方安装包，并以管理员身份打开它。\n\n"
+                "这会在系统里安装一个虚拟声卡驱动，装完需要重启电脑。\n"
+                "以后不需要时，可以再次运行它的安装程序，点「Remove Driver」卸载。\n\n继续吗？"):
+            return
         self._installing = True
         self._show_banner("正在下载 VB-CABLE …")
 
